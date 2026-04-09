@@ -1,0 +1,510 @@
+================================================================================
+  IKORO RESORT – RESTAURANT MANAGEMENT SYSTEM
+  WINDOWS SETUP GUIDE  (PostgreSQL)
+================================================================================
+
+Follow every step in order. Do not skip any step.
+Each step tells you exactly what to type and what to expect.
+
+================================================================================
+SECTION 1 – INSTALL PREREQUISITES
+================================================================================
+
+You need three programs installed before anything else.
+
+------------------------------------------------------------------------
+1.1  Python 3.11 or higher
+------------------------------------------------------------------------
+
+CHECK IF ALREADY INSTALLED
+  Open Command Prompt (press Win+R, type cmd, press Enter) and run:
+
+    python --version
+
+  If you see "Python 3.11.x" or higher you can skip to step 1.2.
+
+INSTALL
+  Go to:  https://www.python.org/downloads/
+  Click the big yellow "Download Python 3.x.x" button.
+  Run the installer.
+
+  IMPORTANT – on the first screen of the installer you MUST tick:
+    [x] Add Python to PATH
+  Then click "Install Now".
+
+  After install, close and reopen Command Prompt, then run:
+    python --version
+  You should now see the version number.
+
+------------------------------------------------------------------------
+1.2  Node.js 20 LTS or higher
+------------------------------------------------------------------------
+
+CHECK IF ALREADY INSTALLED
+  In Command Prompt run:
+
+    node --version
+
+  If you see "v20.x.x" or higher you can skip to step 1.3.
+
+INSTALL
+  Go to:  https://nodejs.org/
+  Click the "LTS" download button (left side).
+  Run the installer with all default options.
+
+  After install, close and reopen Command Prompt, then run:
+    node --version
+  You should now see the version number.
+
+------------------------------------------------------------------------
+1.3  PostgreSQL 16
+------------------------------------------------------------------------
+
+CHECK IF ALREADY INSTALLED
+  In Command Prompt run:
+
+    psql --version
+
+  If you see "psql (PostgreSQL) 16.x" you can skip to step 1.4.
+
+INSTALL
+  Go to:  https://www.enterprisedb.com/downloads/postgres-postgresql-downloads
+  Download the Windows x86-64 installer for version 16.
+
+  Run the installer:
+    - Installation Directory: leave as default
+    - Select Components: leave all ticked (PostgreSQL Server, pgAdmin, etc.)
+    - Data Directory: leave as default
+    - Password: type  postgres  (you will use this password throughout this guide)
+    - Port: leave as  5432
+    - Locale: leave as default
+    - Click Next through the rest and let it install.
+
+  After install, close and reopen Command Prompt, then run:
+    psql --version
+  You should see the version number.
+
+  NOTE: The installer adds PostgreSQL to PATH. If psql is still not found
+  after reopening Command Prompt, add it manually:
+    - Open Start → search "Environment Variables"
+    - Click "Environment Variables"
+    - Under "System variables" find "Path", click Edit
+    - Click New and add:  C:\Program Files\PostgreSQL\16\bin
+    - Click OK on all dialogs
+    - Close and reopen Command Prompt
+
+------------------------------------------------------------------------
+1.4  Verify all three are working
+------------------------------------------------------------------------
+
+Run these three commands one by one:
+
+    python --version
+    node --version
+    psql --version
+
+All three must print a version number before you continue.
+
+
+================================================================================
+SECTION 2 – CREATE THE POSTGRESQL DATABASE
+================================================================================
+
+------------------------------------------------------------------------
+2.1  Open the PostgreSQL command line
+------------------------------------------------------------------------
+
+In Command Prompt run:
+
+    psql -U postgres
+
+It will ask for a password. Type:
+
+    postgres
+
+Press Enter. You should see a prompt that looks like:
+
+    postgres=#
+
+------------------------------------------------------------------------
+2.2  Create the database
+------------------------------------------------------------------------
+
+At the postgres=# prompt type exactly:
+
+    CREATE DATABASE ikoro_rms;
+
+Press Enter. You should see:
+
+    CREATE DATABASE
+
+------------------------------------------------------------------------
+2.3  Verify the database was created
+------------------------------------------------------------------------
+
+At the postgres=# prompt type:
+
+    \l
+
+Press Enter. You will see a list of databases.
+Look for  ikoro_rms  in the list.
+
+------------------------------------------------------------------------
+2.4  Exit psql
+------------------------------------------------------------------------
+
+Type:
+
+    \q
+
+Press Enter. You are back at the normal Command Prompt.
+
+
+================================================================================
+SECTION 3 – CONFIGURE THE BACKEND
+================================================================================
+
+------------------------------------------------------------------------
+3.1  Check your PostgreSQL password
+------------------------------------------------------------------------
+
+The config file is set up with the default password "postgres".
+If you used a DIFFERENT password during PostgreSQL installation you need
+to update one file.
+
+Open this file in Notepad:
+
+    d:\Frank\erwartem\SOD\ikoro\ikoro-rms\backend\app\core\config.py
+
+Find this line:
+
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/ikoro_rms"
+
+The format is:  postgresql+asyncpg://USERNAME:PASSWORD@HOST:PORT/DBNAME
+
+Change the word  postgres  after the colon to your actual password.
+Example – if your password is  mypassword123 :
+
+    DATABASE_URL: str = "postgresql+asyncpg://postgres:mypassword123@localhost:5432/ikoro_rms"
+
+Save the file. If you used "postgres" as the password during install
+you do not need to change anything.
+
+
+================================================================================
+SECTION 4 – SET UP THE BACKEND
+================================================================================
+
+All commands in this section are run in Command Prompt.
+
+------------------------------------------------------------------------
+4.1  Navigate to the backend folder
+------------------------------------------------------------------------
+
+    cd d:\Frank\erwartem\SOD\ikoro\ikoro-rms\backend
+
+------------------------------------------------------------------------
+4.2  Create a Python virtual environment
+------------------------------------------------------------------------
+
+    python -m venv .venv
+
+This creates a folder called .venv inside the backend folder.
+It takes about 10 seconds. No output means it worked.
+
+------------------------------------------------------------------------
+4.3  Activate the virtual environment
+------------------------------------------------------------------------
+
+    .venv\Scripts\activate
+
+Your Command Prompt line will now start with  (.venv)  like this:
+
+    (.venv) d:\Frank\erwartem\SOD\ikoro\ikoro-rms\backend>
+
+IMPORTANT: Every time you open a new Command Prompt to work on the
+backend you must run this activate command again.
+
+------------------------------------------------------------------------
+4.4  Upgrade pip
+------------------------------------------------------------------------
+
+    python -m pip install --upgrade pip
+
+------------------------------------------------------------------------
+4.5  Install all Python packages
+------------------------------------------------------------------------
+
+    pip install -r requirements.txt
+
+This downloads and installs about 20 packages. It takes 2–4 minutes
+depending on your internet speed. Wait for it to finish completely.
+The last line should say something like "Successfully installed ...".
+
+If you see any red ERROR lines, the most common fix is:
+  - Make sure (.venv) is showing in your prompt (step 4.3)
+  - Make sure you have internet access
+  - Run the command again
+
+------------------------------------------------------------------------
+4.6  Create the database tables
+------------------------------------------------------------------------
+
+    python createdb.py
+
+You should see:
+
+    Connecting to PostgreSQL and creating tables...
+    Done. All tables created successfully.
+
+Do NOT use  alembic upgrade head  – it will fail with a module error.
+The createdb.py script does the same job without that problem.
+
+------------------------------------------------------------------------
+4.7  Seed demo data
+------------------------------------------------------------------------
+
+    python seed.py
+
+You should see output like:
+
+    Seed complete!
+
+    Demo accounts:
+      admin      admin@ikoro.com          password: Admin1234
+      manager    manager@ikoro.com        password: Manager1234
+      kitchen    kitchen@ikoro.com        password: Kitchen1234
+      staff      staff@ikoro.com          password: Staff1234
+      guest      guest@ikoro.com          password: Guest1234
+
+------------------------------------------------------------------------
+4.8  Start the backend server
+------------------------------------------------------------------------
+
+    uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+
+You should see:
+
+    INFO:     Started reloader process
+    INFO:     Started server process
+    INFO:     Waiting for application startup.
+    INFO:     Application startup complete.
+    INFO:     Uvicorn running on http://127.0.0.1:8000
+
+LEAVE THIS WINDOW OPEN AND RUNNING.
+Do not close it. Open a new Command Prompt for the next section.
+
+------------------------------------------------------------------------
+4.9  Verify the backend is working
+------------------------------------------------------------------------
+
+Open your browser and go to:
+
+    http://localhost:8000/health
+
+You should see:
+
+    {"status":"ok","app":"IKORO Resort RMS"}
+
+Also open the interactive API docs at:
+
+    http://localhost:8000/api/docs
+
+You should see the Swagger UI with all endpoints listed.
+
+
+================================================================================
+SECTION 5 – SET UP THE FRONTEND
+================================================================================
+
+Open a NEW Command Prompt window (Win+R → cmd → Enter).
+Do NOT close the backend window from Section 4.
+
+------------------------------------------------------------------------
+5.1  Navigate to the frontend folder
+------------------------------------------------------------------------
+
+    cd d:\Frank\erwartem\SOD\ikoro\ikoro-rms\frontend
+
+------------------------------------------------------------------------
+5.2  Install frontend packages
+------------------------------------------------------------------------
+
+    npm install
+
+This downloads about 300 MB of packages into a node_modules folder.
+It takes 2–5 minutes. Wait for it to finish completely.
+The last line should say something like "added 500 packages".
+
+------------------------------------------------------------------------
+5.3  Start the frontend dev server
+------------------------------------------------------------------------
+
+    npm run dev
+
+You should see:
+
+    VITE v5.x.x  ready in xxx ms
+
+    ➜  Local:   http://localhost:3000/
+    ➜  Network: use --host to expose
+
+LEAVE THIS WINDOW OPEN AND RUNNING.
+
+
+================================================================================
+SECTION 6 – USE THE APPLICATION
+================================================================================
+
+------------------------------------------------------------------------
+6.1  Open the app
+------------------------------------------------------------------------
+
+Open your browser and go to:
+
+    http://localhost:3000
+
+------------------------------------------------------------------------
+6.2  Login accounts
+------------------------------------------------------------------------
+
+Use any of these accounts to log in:
+
+    ROLE        EMAIL                   PASSWORD
+    ─────────────────────────────────────────────
+    Admin       admin@ikoro.com         Admin1234
+    Manager     manager@ikoro.com       Manager1234
+    Kitchen     kitchen@ikoro.com       Kitchen1234
+    Staff       staff@ikoro.com         Staff1234
+    Guest       guest@ikoro.com         Guest1234
+
+------------------------------------------------------------------------
+6.3  What each role sees after login
+------------------------------------------------------------------------
+
+    Admin    →  /admin    Full dashboard: analytics, orders, menu, inventory
+    Manager  →  /admin    Same as admin
+    Kitchen  →  /kitchen  Live order queue, advance order status
+    Staff    →  /kitchen  Same as kitchen
+    Guest    →  /menu     Browse menu, add to cart, place order
+
+------------------------------------------------------------------------
+6.4  Guest ordering without logging in
+------------------------------------------------------------------------
+
+You can place an order without any account.
+Open this URL directly in the browser:
+
+    http://localhost:3000/menu?table=T01
+
+Browse the menu, click Add on items, open the cart (top right),
+and click Place Order. You will be taken to a live tracking page.
+
+------------------------------------------------------------------------
+6.5  API documentation
+------------------------------------------------------------------------
+
+    http://localhost:8000/api/docs
+
+Full interactive Swagger UI. You can test every endpoint here.
+Click Authorize (top right) and paste a JWT token to test
+protected endpoints.
+
+
+================================================================================
+SECTION 7 – STOPPING THE SERVERS
+================================================================================
+
+In the backend Command Prompt window:   press  Ctrl + C
+In the frontend Command Prompt window:  press  Ctrl + C
+
+
+================================================================================
+SECTION 8 – STARTING AGAIN NEXT TIME
+================================================================================
+
+You do NOT need to repeat Sections 1, 2, 4.2, 4.4, 4.5, 4.6, 4.7, or 5.2.
+Those are one-time setup steps.
+
+Next time you want to run the app:
+
+TERMINAL 1 – Backend:
+    cd d:\Frank\erwartem\SOD\ikoro\ikoro-rms\backend
+    .venv\Scripts\activate
+    uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+
+TERMINAL 2 – Frontend:
+    cd d:\Frank\erwartem\SOD\ikoro\ikoro-rms\frontend
+    npm run dev
+
+Then open  http://localhost:3000  in your browser.
+
+
+================================================================================
+SECTION 9 – TROUBLESHOOTING
+================================================================================
+
+------------------------------------------------------------------------
+PROBLEM: psql is not recognized as a command
+------------------------------------------------------------------------
+PostgreSQL bin folder is not in PATH.
+  - Open Start → search "Environment Variables"
+  - Click "Environment Variables"
+  - Under "System variables" find "Path", click Edit
+  - Click New and add:  C:\Program Files\PostgreSQL\16\bin
+  - Click OK on all dialogs
+  - Close and reopen Command Prompt
+
+------------------------------------------------------------------------
+PROBLEM: pip install fails with "Microsoft Visual C++ required"
+------------------------------------------------------------------------
+Some packages need the C++ build tools.
+  - Go to: https://visualstudio.microsoft.com/visual-cpp-build-tools/
+  - Download and install "Build Tools for Visual Studio"
+  - During install select "C++ build tools" workload
+  - Retry pip install -r requirements.txt
+
+------------------------------------------------------------------------
+PROBLEM: asyncpg fails to install
+------------------------------------------------------------------------
+Run this first, then retry:
+    pip install --upgrade setuptools wheel
+    pip install asyncpg
+
+------------------------------------------------------------------------
+PROBLEM: "password authentication failed for user postgres"
+------------------------------------------------------------------------
+Your PostgreSQL password is not "postgres".
+Edit the DATABASE_URL in:
+    d:\Frank\erwartem\SOD\ikoro\ikoro-rms\backend\app\core\config.py
+Change the password part to match what you set during PostgreSQL install.
+
+------------------------------------------------------------------------
+PROBLEM: "database ikoro_rms does not exist"
+------------------------------------------------------------------------
+You skipped Section 2. Go back and create the database:
+    psql -U postgres
+    CREATE DATABASE ikoro_rms;
+    \q
+
+------------------------------------------------------------------------
+PROBLEM: "connection refused" on port 8000
+------------------------------------------------------------------------
+The backend is not running. Go to Terminal 1 and run:
+    uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+
+------------------------------------------------------------------------
+PROBLEM: Frontend shows blank page or network errors
+------------------------------------------------------------------------
+Make sure the backend is running first (Section 4.8).
+Check the browser console (F12 → Console tab) for error messages.
+
+------------------------------------------------------------------------
+PROBLEM: alembic upgrade head fails with ModuleNotFoundError: No module named 'app'
+------------------------------------------------------------------------
+Do not use alembic at all. Use the createdb.py script instead:
+    python createdb.py
+
+================================================================================
+END OF GUIDE
+================================================================================
